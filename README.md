@@ -9,8 +9,25 @@ VersionDesk is a support assistant for Blender 4.2 and 4.5. The current terminal
 - [x] Add answers with citations, version clarification, and a fallback for unsupported questions.
 - [x] Create 50 labeled questions and reserve a held-out test set.
 - [x] Compare keyword, vector, and hybrid search. Document Hit@5, unsupported answers, and failure examples.
-- [ ] Serve the assistant with FastAPI and a simple web interface.
+- [x] Serve the assistant with FastAPI and a simple web interface.
 - [ ] Package it with Docker and deploy a public demo without login.
+
+## Run the web app locally
+
+From the project folder, install the web dependencies and start Uvicorn. The web app uses the keyword retriever and runs without the embedding model.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-web.txt
+.\.venv\Scripts\python.exe -m uvicorn app:app --reload
+```
+
+Open [VersionDesk](http://127.0.0.1:8000), or open the [interactive API docs](http://127.0.0.1:8000/docs) to call the backend directly.
+
+1. The browser loads the HTML at `GET /` and the CSS and JavaScript under `/static`.
+2. When the user submits the form, [web/app.js](web/app.js) sends a JSON body such as `{"question":"Where is the HDR control?", "version":null}` to `POST /ask`. A null version means the user has left it open.
+3. FastAPI validates the body using the request model in [app.py](app.py) and calls the existing Python assistant. It returns an `action`, reply `text`, and a `citations` list with each source's title, Blender version, and URL. Invalid request fields get HTTP 422.
+4. The browser shows the text and clickable citations. If the assistant asks for a version, choosing one resubmits the original question with that version. Questions the assistant cannot answer get a reply with an empty citation list.
 
 ## Run the keyword search
 

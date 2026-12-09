@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ask questions about Blender's Denoise Node and find the relevant manual section.">
+  <title>VersionDesk</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="/">VersionDesk</a>
+      <a class="docs-link" href="/docs">API docs</a>
+    </div>
+  </header>
+  <main>
+    <h1>Ask the Blender manual</h1>
+    <p class="intro">Find answers about the Denoise Node in Blender 4.2 and 4.5, with links to the relevant manual sections.</p>
+
+    <div class="workspace">
+      <form id="ask-form">
+        <label for="question">Your question</label>
+        <textarea id="question" name="question" rows="3" maxlength="500" required
+                  placeholder="Where is the HDR control on the Denoise node?"></textarea>
+        <div class="form-actions">
+          <div class="version-field">
+            <label for="version">Blender version</label>
+            <select id="version" name="version">
+              <option value="">Not sure</option>
+              <option value="4.2">4.2 LTS</option>
+              <option value="4.5">4.5 LTS</option>
+            </select>
+          </div>
+          <button id="ask-button" class="primary" type="submit">Ask VersionDesk</button>
+        </div>
+      </form>
+
+      <section id="reply" class="reply" aria-labelledby="reply-heading" hidden>
+        <h2 id="reply-heading">Reply</h2>
+        <p id="reply-text"></p>
+        <div id="follow-up" class="follow-up" hidden>
+          <button type="button" data-version="4.2">Use Blender 4.2</button>
+          <button type="button" data-version="4.5">Use Blender 4.5</button>
+        </div>
+        <div id="citations" hidden>
+          <h3>Manual sources</h3>
+          <ul id="citation-list"></ul>
+        </div>
+      </section>
+    </div>
+    <p id="status" class="screen-reader-only" role="status"></p>
+
+    <section class="examples" aria-labelledby="examples-heading">
+      <h2 id="examples-heading">Try an example</h2>
+      <div class="example-list">
+        <button type="button">What does HDR do?</button>
+        <button type="button">Where is the HDR control?</button>
+        <button type="button">How long will denoising take on my laptop?</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
