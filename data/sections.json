@@ -8,13 +8,13 @@
   {
     "version": "4.2",
     "title": "Denoise Node — Inputs",
-    "text": "Connect the noisy render to Image. Optional Normal and Albedo passes help preserve detail. In Cycles, enable Denoising Data to get the Denoising Normal and Denoising Albedo passes.",
+    "text": "Connect the noisy render to Image. Optional Normal and Albedo passes help preserve detail. In Cycles, enable Denoising Data to get the Denoising Normal and Denoising Albedo passes.\nAlbedo: The Albedo pass shows the approximate colors of surfaces without the scene lighting. The Denoise Node can use it as an optional input to preserve detail.\nNormal: The Normal pass describes which way surfaces face. The Denoise Node can use it as an optional input to preserve detail.",
     "url": "https://docs.blender.org/manual/en/4.2/compositing/types/filter/denoise.html#inputs"
   },
   {
     "version": "4.2",
     "title": "Denoise Node — Properties",
-    "text": "HDR keeps color values beyond the 0–1 range. Set Prefilter to None, Fast, or Accurate. Accurate processes the input passes first and generally retains more detail than Fast, at the cost of processing time.",
+    "text": "Set Prefilter to None, Fast, or Accurate. Accurate processes the input passes first and generally retains more detail than Fast, at the cost of processing time.\nHDR: In the Denoise Node, HDR preserves color values outside the 0–1 range.",
     "url": "https://docs.blender.org/manual/en/4.2/compositing/types/filter/denoise.html#properties"
   },
   {
@@ -26,7 +26,7 @@
   {
     "version": "4.5",
     "title": "Denoise Node — Inputs",
-    "text": "Connect the noisy render to Image. Optional Normal and Albedo passes help preserve detail. HDR is an input that keeps color values beyond the 0–1 range.",
+    "text": "Connect the noisy render to Image. Optional Normal and Albedo passes help preserve detail.\nAlbedo: The Albedo pass shows the approximate colors of surfaces without the scene lighting. The Denoise Node can use it as an optional input to preserve detail.\nNormal: The Normal pass describes which way surfaces face. The Denoise Node can use it as an optional input to preserve detail.\nHDR: In the Denoise Node, HDR preserves color values outside the 0–1 range.",
     "url": "https://docs.blender.org/manual/en/4.5/compositing/types/filter/denoise.html#inputs"
   },
   {

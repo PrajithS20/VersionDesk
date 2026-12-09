@@ -107,24 +107,17 @@ def respond(
         return abstention
 
     rule = next((rule for rule in RULES if re.search(rule.pattern, question, re.IGNORECASE)), None)
-    if rule is None:
+    term = definition_term(question) if rule is None else None
+    if rule is None and term is None:
         return abstention
 
     answers = {}
     source_urls = []
     for candidate in [version] if version is not None else versions:
         for _, section in retrieve(question, candidate):
-            if not section["title"].startswith("Denoise Node — "):
-                continue
-            heading = section["title"].rsplit(" — ", 1)[-1]
-            if rule.heading == "hdr":
-                supports_rule = re.search(r"\bhdr\b", section["text"], re.IGNORECASE)
-            elif rule.heading == "cycles":
-                supports_rule = "Denoising Data" in section["text"]
-            else:
-                supports_rule = heading == rule.heading
-            if supports_rule:
-                answers[candidate] = rule.answer.format(heading=heading)
+            answer = section_answer(section, rule, term)
+            if answer:
+                answers[candidate] = answer
                 source_urls.append(section["url"])
                 break
 
@@ -133,6 +126,39 @@ def respond(
     if version is None and (len(answers) != len(versions) or len(set(answers.values())) > 1):
         return Reply("clarify_version", f"Which Blender version are you using ({' or '.join(versions)})?")
     return Reply("answer", next(iter(answers.values())), tuple(source_urls))
+
+
+def definition_term(question: str) -> str | None:
+    match = re.fullmatch(
+        r"(?:what is (?:the )?([a-z ]+?)|define ([a-z ]+?)|what does ([a-z ]+?) mean"
+        r"|([a-z ]+?)[, ]+what is it)"
+        r"(?: in blender \d+\.\d+(?:\.\d+)?)?[?.!\s]*",
+        question.strip().casefold(),
+    )
+    if not match:
+        return None
+    term = next(part.strip() for part in match.groups() if part)
+    return term.removesuffix(" pass").removesuffix(" input")
+
+
+def section_answer(section: Section, rule: AnswerRule | None, term: str | None) -> str | None:
+    if rule is None:
+        for line in section["text"].splitlines():
+            label, separator, definition = line.partition(": ")
+            if separator and label.casefold() == term:
+                return definition
+        return None
+
+    if not section["title"].startswith("Denoise Node — "):
+        return None
+    heading = section["title"].rsplit(" — ", 1)[-1]
+    if rule.heading == "hdr":
+        supported = re.search(r"\bhdr\b", section["text"], re.IGNORECASE)
+    elif rule.heading == "cycles":
+        supported = "Denoising Data" in section["text"]
+    else:
+        supported = heading == rule.heading
+    return rule.answer.format(heading=heading) if supported else None
 
 
 def main() -> None:

@@ -26,6 +26,8 @@ Open [VersionDesk](http://127.0.0.1:8000), or open the [interactive API docs](ht
 
 Try asking **What does Denoise Node do?** with the version unset to get an overview with citations from both manuals.
 
+For definitions, try **Albedo what is it?**, **What is the Normal pass?**, or **Define HDR**. The assistant recognizes common definition phrasing and looks for a matching glossary entry in the retrieved manual sections. The explanations of Albedo and Normal also draw on the documentation for the denoiser used by Blender. [Open Image Denoise input documentation](https://github.com/RenderKit/oidn/blob/master/doc/api.md#albedos)
+
 1. The browser loads the HTML at `GET /` and the CSS and JavaScript under `/static`.
 2. When the user submits the form, [web/app.js](web/app.js) sends a JSON body such as `{"question":"Where is the HDR control?", "version":null}` to `POST /ask`. A null version means the user has left it open.
 3. FastAPI validates the body using the request model in [app.py](app.py) and calls the existing Python assistant. It returns an `action`, reply `text`, and a `citations` list with each source's title, Blender version, and URL. Invalid request fields get HTTP 422.
