@@ -1,6 +1,6 @@
 # VersionDesk
 
-VersionDesk answers questions about the Denoise, Despeckle, and Blur compositor nodes in Blender 4.2 and 4.5. The web app retrieves versioned manual sections and uses a local language model to write cited replies.
+VersionDesk searches the English Blender 4.2 and 4.5 manuals. The web app retrieves versioned manual sections and uses a local language model to write cited replies.
 
 ## Roadmap
 
@@ -11,6 +11,7 @@ VersionDesk answers questions about the Denoise, Despeckle, and Blur compositor 
 - [x] Compare keyword, vector, and hybrid search. Document Hit@5, unsupported answers, and failure examples.
 - [x] Serve the assistant with FastAPI and a simple web interface.
 - [x] Replace the web app's answer rules with retrieval-augmented generation over compositor manual pages.
+- [x] Automatically index both English manuals and test questions across topics.
 - [ ] Package it with Docker and deploy a public demo without login.
 
 ## Run the web app locally
@@ -26,37 +27,56 @@ python -m venv .venv
 
 Open [VersionDesk](http://127.0.0.1:8000), or open the [interactive API docs](http://127.0.0.1:8000/docs) to call the backend directly.
 
-Try asking **What does Denoise Node do?** with the version unset to get an overview with citations from both manuals.
-
-Other examples are **Albedo what is it?**, **What does Despeckle do?**, and **Where is the HDR control?**.
+Try asking **What does Clipping do in the Mirror modifier?** or **What is the Profile Curve input on Curve to Mesh for?**. Leave the version unset and ask **Where is HDR on the Denoise node?** to see the version follow-up.
 
 1. The browser loads the HTML at `GET /` and the CSS and JavaScript under `/static`.
 2. When the user submits the form, [web/app.js](web/app.js) sends a JSON body such as `{"question":"Where is the HDR control?", "version":null}` to `POST /ask`. A null version means the user has left it open.
 3. FastAPI validates the body using the request model in [app.py](app.py) and calls the RAG assistant. It returns an `action`, reply `text`, and a `citations` list with each source's title, Blender version, and URL. Invalid request fields get HTTP 422.
 4. The browser shows the text and clickable citations. If the assistant asks for a version, choosing one resubmits the original question with that version. Questions the assistant cannot answer get a reply with an empty citation list.
 
+## Rebuild the English manual index
+
+The app uses the checked-in [compressed snapshot](data/manual.json.gz). These commands install the index builder and regenerate the snapshot from Blender's source.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-index.txt
+.\.venv\Scripts\python.exe index_full_manual.py
+```
+
+1. [index_full_manual.py](index_full_manual.py) checks out the pinned release commits into `data/.manual-cache`. Git fetches the English text and the official Sphinx parser configuration and extensions.
+2. Sphinx discovers the source pages, reads includes, and produces a tree of headings and paragraphs. The importer splits long sections into passages, retaining the page URL and the section ID on every passage. It builds text coverage. Images and linked videos are outside the index.
+3. The importer writes the results to `data/manual.json.gz`. Restart Uvicorn after replacing the snapshot so it loads the new data. To refresh the source revisions, update `REVISIONS` in the importer and run it again.
+
+| Manual | Indexed pages | Passages |
+| --- | ---: | ---: |
+| Blender 4.2 | 1,967 | 8,512 |
+| Blender 4.5 | 2,071 | 9,073 |
+
+Each branch also contains an untitled Apple graphics troubleshooting include. Its text is read through the pages that include it. The snapshot retains the Open Image Denoise Albedo reference as shared evidence.
+
+A rebuild from these pinned revisions reproduced the checked-in snapshot byte for byte.
+
 ## How the RAG path works
 
-1. **Import the manual.** [index_manual.py](index_manual.py) downloads the Denoise, Despeckle, and Blur source pages for both release branches. It removes reStructuredText directives and formatting and saves 24 versioned text sections in [data/compositor.json](data/compositor.json). It also imports the linked denoiser's Albedo explanation as a shared reference. Each manual section keeps its Blender version, human-readable title, original source, and exact manual heading URL. Run `python index_manual.py` to refresh the snapshot. Normal answering uses the checked-in snapshot.
-2. **Build a searchable index.** [rag.py](rag.py) loads the sections into SQLite FTS5 and uses BM25 to rank up to three matches per applicable version. The version filter applies before the limit. This path uses keyword retrieval and needs no embedding model. The earlier vector experiments use a separate benchmark.
-3. **Answer from retrieved text.** The local Qwen model receives the question and the retrieved passages with IDs such as `S1`. It returns an action, a short answer, and source IDs. A question without a version searches both manuals, letting the model decide whether the available evidence supports a shared answer or a version follow-up.
-4. **Resolve citations in Python.** A reply can link only to retrieved IDs. A shared answer must cite both versions. When the model cites only one release and the user gave no version, the app asks which release applies. These checks prevent invented citation URLs. They do not prove that every claim in the prose follows from a cited passage, so the wording still needs evaluation.
+1. **Find evidence.** [rag.py](rag.py) loads the passages into SQLite FTS5 and ranks up to three section links per applicable version. BM25 uses word matches, and title phrases help locate named features such as Curve to Mesh. Stemming helps match things like “joins” to “join.”
+2. **Answer from retrieved text.** The local Qwen model receives the question and the retrieved passages with IDs such as `S1`. It returns an action, a short answer, and source IDs. A question without a version searches both manuals.
+3. **Resolve citations in Python.** A reply can link only to retrieved IDs. A shared answer must cite both versions. The app asks for a version when the documented control location changes between releases. A named feature documented in just one release triggers a clarification if the user leaves the version unset, or an abstention if they select the other release. Citation checks verify the links. The wording also needs evaluation.
 
 In an early smoke test, the model used general Denoise guidance to answer a request for an exact laptop runtime. The app now abstains on duration questions when the retrieved sections contain no duration. A qualitative comparison such as whether Accurate takes longer than Fast can still use the manual's description.
 
 ```powershell
-.\.venv\Scripts\python.exe -m unittest -v test_rag
-.\.venv\Scripts\python.exe rag.py --show-passages --version 4.5 "Where is the HDR control?"
-.\.venv\Scripts\python.exe rag.py "What does Despeckle do?"
-.\.venv\Scripts\python.exe rag.py --version 4.5 "Where is the HDR control?"
-.\.venv\Scripts\python.exe evaluate_rag.py
+.\.venv\Scripts\python.exe -m unittest -v test_rag test_manual_index
+.\.venv\Scripts\python.exe rag.py --show-passages --version 4.5 "What is the Profile Curve input on Curve to Mesh for?"
+.\.venv\Scripts\python.exe evaluate_rag.py --full
 ```
 
-The unit tests check retrieval, citation handling, and response validation with a controlled model response. Use `--show-passages` to inspect the text before generation, then omit it to see the model's answer. The smoke evaluation uses the real model and checks the expected action and source sections on nine examples. To use a previously downloaded compatible GGUF file, set `VERSIONDESK_MODEL_PATH` to its path before starting the CLI or server.
+The unit tests check snapshot integrity, retrieval, citation handling, and response validation. Use `--show-passages` to inspect the text before generation, then omit it to see the model's answer. The full smoke suite uses the real model and checks actions and required source sections on new topics such as modifiers, file packing, shaders, and Geometry Nodes. To use a previously downloaded compatible GGUF file, set `VERSIONDESK_MODEL_PATH` before starting the CLI or server.
 
-The local Qwen smoke run passed 9/9 expected actions and required source checks: six cited answers, one version follow-up, and two abstentions. Some generated answers also cite extra relevant sections. The smoke set is separate from the original 50-question retrieval benchmark.
+Run `python evaluate_rag.py` without `--full` to use the earlier compositor-only snapshot and nine-case suite. The full smoke suite and the original 50-question retrieval benchmark have separate question sets.
 
-The manual text in `data/compositor.json` is by the Blender Manual contributors under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The [Open Image Denoise reference](https://github.com/RenderKit/oidn/blob/v2.3.3/doc/api.md#albedos) is under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). Each record links back to its upstream source. Formatting and non-text material were removed. The pinned local model comes from [Qwen's GGUF release](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF).
+The expanded index passed all 14 unit tests and matched the expected action and required source sections on 11/11 full-model smoke cases. During testing, a Blender 4.2 question about the Set Mesh Normal node initially got an answer about a different normal-editing tool. The release check now rejects that substitution. Some replies still include extra citations or overstate the source. For example, the Pack Resources reply cited the right section but described the result too broadly, since the operation packs eligible resources. [Pack Resources section](https://docs.blender.org/manual/en/4.5/files/blend/packed_data.html#pack-resources)
+
+The manual text in `data/manual.json.gz` and `data/compositor.json` is by the Blender Manual contributors under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The [Open Image Denoise reference](https://github.com/RenderKit/oidn/blob/v2.3.3/doc/api.md#albedos) is under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). Each record links to its upstream source. Formatting and non-text material were removed. The pinned local model comes from [Qwen's GGUF release](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF).
 
 ## Earlier search and answer baselines
 

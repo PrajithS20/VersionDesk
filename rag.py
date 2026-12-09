@@ -1,4 +1,5 @@
 import argparse
+import gzip
 import json
 import os
 import re
@@ -9,7 +10,8 @@ from threading import Lock
 from typing import Callable
 
 from assistant import Reply
-from index_manual import CORPUS_FILE, REFERENCE, VERSIONS
+from index_full_manual import FULL_CORPUS_FILE
+from index_manual import REFERENCE, VERSIONS
 from search import Section, tokenize
 
 
@@ -18,11 +20,16 @@ MODEL_REVISION = "91cad51170dc346986eccefdc2dd33a9da36ead9"
 MODEL_FILE = "qwen2.5-1.5b-instruct-q4_k_m.gguf"
 PASSAGES_PER_VERSION = 3
 STOP_WORDS = set("""
-a about am an and are as at be blender by can control controls could did do does explain for from how
-i in is it lts me my node of on or our please setting settings should tell than that the their them
-to use was what when where which who
+a about am an and are as at be between blender by can control controls could did do does explain for from how
+i in is it lts me my node of on option options or our please setting settings should tell than that the their them
+to use was what when where which who s
 why will with would you your version
 """.split())
+GENERIC_TITLE_WORDS = {
+    "input", "inputs", "keyboard", "mode", "modifier", "object", "objects", "output",
+    "outputs", "properties", "selected", "shortcut", "shortcuts",
+}
+FEATURE_TYPES = {"brush", "constraint", "modifier", "node"}
 VERSION_REFERENCE = re.compile(r"\b(?:blender(?:\s+version)?|version)\s+(\d+\.\d+)(?:\.\d+)?\b", re.I)
 TIME_UNIT = r"(?:milliseconds?|seconds?|minutes?|hours?|days?)"
 DURATION_QUESTION = re.compile(rf"\bhow (?:many {TIME_UNIT}|long)\b", re.I)
@@ -68,6 +75,18 @@ def search_terms(question: str) -> set[str]:
     return tokenize(VERSION_REFERENCE.sub("", question)) - STOP_WORDS
 
 
+def title_phrases(question: str) -> list[str]:
+    tokens = re.findall(r"[a-z0-9]+", VERSION_REFERENCE.sub("", question).lower())
+    phrases = {}
+    for width in (2, 3, 4, 5):
+        for i in range(len(tokens) - width + 1):
+            group = tokens[i:i + width]
+            if (group[0] not in STOP_WORDS and group[-1] not in STOP_WORDS
+                    and set(group) - STOP_WORDS - GENERIC_TITLE_WORDS):
+                phrases.setdefault(" ".join(group), None)
+    return list(phrases)[:24]
+
+
 def definition_excerpt(text: str, terms: set[str]) -> str | None:
     # In the source, labels such as Albedo precede indented definitions.
     if len(terms) == 1:
@@ -78,16 +97,32 @@ def definition_excerpt(text: str, terms: set[str]) -> str | None:
     return None
 
 
+def section_excerpt(section: Section, terms: set[str]) -> str | None:
+    page_title = section["title"].partition(" — ")[0]
+    return definition_excerpt(section["text"], terms - tokenize(page_title))
+
+
+def evidence_rank(section: Section, terms: set[str]) -> tuple[bool, int]:
+    labels = {line.strip().casefold().rstrip(":.") for line in section["text"].splitlines()}
+    matches = len(terms & labels)
+    return bool(section_excerpt(section, terms)), matches if matches > 1 else 0
+
+
 def location_differs(question: str, sections: list[Section], terms: set[str]) -> bool:
     if not re.search(r"\bwhere\b|\bwhich (?:section|panel|socket|input|property)\b", question, re.I):
         return False
-    headings = [
-        {section["title"] for section in sections
-         if section["version"] == version and definition_excerpt(section["text"], terms)}
-        for version in VERSIONS
-    ]
-    first, second = headings
-    return bool(first and second and first.isdisjoint(second))
+    locations: dict[str, dict[str, set[str]]] = {}
+    for section in sections:
+        if not section_excerpt(section, terms):
+            continue
+        path = section["url"].split(f"/{section['version']}/", 1)[-1].split("#", 1)[0]
+        releases = locations.setdefault(path, {})
+        releases.setdefault(section["version"], set()).add(section["title"])
+    return any(
+        all(version in releases for version in VERSIONS)
+        and releases[VERSIONS[0]].isdisjoint(releases[VERSIONS[1]])
+        for releases in locations.values()
+    )
 
 
 def model_file(*, download: bool = False) -> str:
@@ -147,32 +182,63 @@ class LocalModel:
 class ManualIndex:
     def __init__(self, sections: list[Section]) -> None:
         self.sections = sections
+        self.feature_releases: dict[tuple[str, ...], set[str]] = {}
+        for version, title in {(section["version"], section["title"].partition(" — ")[0])
+                               for section in sections if section["version"] in VERSIONS}:
+            name = tuple(re.findall(r"[a-z0-9]+", title.lower()))
+            if len(name) > 1 and name[-1] in FEATURE_TYPES:
+                self.feature_releases.setdefault(name, set()).add(version)
+        self.feature_lengths = sorted({len(name) for name in self.feature_releases}, reverse=True)
         self.db = sqlite3.connect(":memory:", check_same_thread=False)
-        self.db.execute("CREATE VIRTUAL TABLE manual USING fts5(title, body, version UNINDEXED)")
+        self.db.execute(
+            "CREATE VIRTUAL TABLE manual USING fts5(title, body, version UNINDEXED, "
+            "tokenize='porter unicode61')"
+        )
         self.db.executemany(
             "INSERT INTO manual (rowid, title, body, version) VALUES (?, ?, ?, ?)",
             ((i, section["title"], section["text"], section["version"])
              for i, section in enumerate(sections, start=1)),
         )
 
+    def named_feature_versions(self, question: str) -> set[str]:
+        tokens = tuple(re.findall(r"[a-z0-9]+", question.lower()))
+        for width in self.feature_lengths:
+            releases = set()
+            for i in range(len(tokens) - width + 1):
+                releases.update(self.feature_releases.get(tokens[i:i + width], ()))
+            if releases:
+                return releases
+        return set()
+
     def find(self, question: str, version: str) -> list[Section]:
         words = search_terms(question)
         if not words:
             return []
-        match = " OR ".join(f'"{word}"' for word in sorted(words))
+        terms = [f'"{word}"' for word in sorted(words)]
+        match = " OR ".join(terms)
         if version == REFERENCE:
             match = f"body : ({match})"
+        elif phrases := title_phrases(question):
+            title_match = " OR ".join(f'"{phrase}"' for phrase in phrases)
+            match = f"({match}) OR title : ({title_match})"
         # A bare node name should find the node overview before its short socket lists.
         overview = f"{next(iter(words))} Node — Overview" if len(words) == 1 else ""
         rows = self.db.execute(
-            "SELECT rowid FROM manual WHERE manual MATCH ? AND version = ? "
-            "ORDER BY (title = ? COLLATE NOCASE) DESC, bm25(manual, 2, 1), rowid LIMIT ?",
-            (match, version, overview, PASSAGES_PER_VERSION),
+            "WITH complete AS (SELECT rowid FROM manual WHERE manual MATCH ? AND version = ?) "
+            "SELECT manual.rowid FROM manual LEFT JOIN complete ON complete.rowid = manual.rowid "
+            "WHERE manual MATCH ? AND manual.version = ? "
+            "ORDER BY (title = ? COLLATE NOCASE) DESC, (complete.rowid IS NOT NULL) DESC, "
+            "bm25(manual, 2, 1), manual.rowid LIMIT ?",
+            (" AND ".join(terms), version, match, version, overview, PASSAGES_PER_VERSION * 8),
         )
         matches = [self.sections[rowid - 1] for (rowid,) in rows]
         if version == REFERENCE:
             return [section for section in matches if section["topic"] in words]
-        return matches
+        matches.sort(key=lambda section: evidence_rank(section, words), reverse=True)
+        by_url = {}
+        for section in matches:
+            by_url.setdefault(section["url"], section)
+        return list(by_url.values())[:PASSAGES_PER_VERSION]
 
 
 class RagAssistant:
@@ -186,6 +252,12 @@ class RagAssistant:
             version = mentioned.pop()
         if version is not None and version not in VERSIONS:
             return ABSTAIN
+        feature_versions = self.index.named_feature_versions(question)
+        if feature_versions:
+            if version is not None and version not in feature_versions:
+                return ABSTAIN
+            if version is None and not mentioned and len(feature_versions) == 1:
+                return CLARIFY
 
         sections = [section for v in ((version,) if version else VERSIONS)
                     for section in self.index.find(question, v)]
@@ -196,12 +268,16 @@ class RagAssistant:
         ):
             return ABSTAIN
         terms = search_terms(question)
+        if len(terms) == 1 and re.search(r"\bwhat (?:is|does)\b|\bdefine\b", question, re.I):
+            named = [section for section in sections if section_excerpt(section, terms)]
+            if {section["version"] for section in named} == {section["version"] for section in sections}:
+                sections = named
         if version is None and not mentioned and location_differs(question, sections, terms):
             return CLARIFY
 
         groups: dict[tuple[str, str], list[Section]] = {}
         for section in sections:
-            key = (section["title"], definition_excerpt(section["text"], terms) or section["text"])
+            key = (section["title"], section_excerpt(section, terms) or section["text"])
             groups.setdefault(key, []).append(section)
         references = self.index.find(question, REFERENCE)[:1]
         if len(groups) == 1 and references:
@@ -257,11 +333,12 @@ class RagAssistant:
             return CLARIFY
         if cited_versions != ({version} if version else set(VERSIONS)):
             return ABSTAIN
-        return Reply("answer", text.strip(), tuple(source["url"] for source in sources))
+        return Reply("answer", text.strip(), tuple(dict.fromkeys(source["url"] for source in sources)))
 
 
 def make_assistant() -> RagAssistant:
-    sections = json.loads(CORPUS_FILE.read_text(encoding="utf-8"))
+    with gzip.open(FULL_CORPUS_FILE, "rt", encoding="utf-8") as file:
+        sections = json.load(file)["sections"]
     return RagAssistant(ManualIndex(sections), LocalModel())
 
 
