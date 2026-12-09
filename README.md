@@ -24,6 +24,8 @@ python -m venv .venv
 
 Open [VersionDesk](http://127.0.0.1:8000), or open the [interactive API docs](http://127.0.0.1:8000/docs) to call the backend directly.
 
+Try asking **What does Denoise Node do?** with the version unset to get an overview with citations from both manuals.
+
 1. The browser loads the HTML at `GET /` and the CSS and JavaScript under `/static`.
 2. When the user submits the form, [web/app.js](web/app.js) sends a JSON body such as `{"question":"Where is the HDR control?", "version":null}` to `POST /ask`. A null version means the user has left it open.
 3. FastAPI validates the body using the request model in [app.py](app.py) and calls the existing Python assistant. It returns an `action`, reply `text`, and a `citations` list with each source's title, Blender version, and URL. Invalid request fields get HTTP 422.
@@ -42,7 +44,7 @@ python search.py --version 4.5 "teleportation"
 
 The first two commands find HDR under Properties in 4.2 and Inputs in 4.5. The third finds the Prefilter settings. The fourth has no keyword matches.
 
-[data/sections.json](data/sections.json) contains four hand-written summaries of Blender's Denoise Node documentation. Each record stores a version, section title, searchable text, and source URL. The URL fragment (such as `#inputs`) points to a heading on the manual page.
+[data/sections.json](data/sections.json) contains hand-written summaries of the Denoise Node overview, inputs, and properties for both Blender versions. Each record stores a version, section title, searchable text, and source URL. The URL fragment (such as `#inputs`) points to a heading on the manual page.
 
 [search.py](search.py) filters by version, converts the query and each eligible section to sets of lowercase words, then scores a section by the number of shared words. It displays up to five matches in descending score order. The score measures word overlap. A passage can score well and still fail to support an answer.
 
@@ -77,6 +79,8 @@ python -m venv .venv
 The evaluation holds the corpus, version filters, and answer rules fixed. Hit@5 counts answerable cases where the required citation appears among the top five for its version. A shared answer requires the expected citation in each version's results. Hit@1 applies the same check to the first result. The unsupported-answer rate counts attempted answers among cases labeled `abstain`.
 
 ### Held-out results
+
+These results were recorded at [commit 608d5c9](https://github.com/PrajithS20/VersionDesk/commit/608d5c9fa5f9dc88fdd235f634a00bd6600eda94), before the Denoise Node overviews were added. Use that revision to reproduce the table.
 
 | Method | Hit@5 | Hit@1 | Unsupported answers | Expected action and exact citations |
 | --- | ---: | ---: | ---: | ---: |

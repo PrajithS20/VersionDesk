@@ -1,6 +1,12 @@
 [
   {
     "version": "4.2",
+    "title": "Denoise Node — Overview",
+    "text": "The compositor's Denoise Node uses Open Image Denoise to reduce grain in images from Cycles and other ray tracing renderers. This can let you render with fewer samples.",
+    "url": "https://docs.blender.org/manual/en/4.2/compositing/types/filter/denoise.html#denoise-node"
+  },
+  {
+    "version": "4.2",
     "title": "Denoise Node — Inputs",
     "text": "Connect the noisy render to Image. Optional Normal and Albedo passes help preserve detail. In Cycles, enable Denoising Data to get the Denoising Normal and Denoising Albedo passes.",
     "url": "https://docs.blender.org/manual/en/4.2/compositing/types/filter/denoise.html#inputs"
@@ -10,6 +16,12 @@
     "title": "Denoise Node — Properties",
     "text": "HDR keeps color values beyond the 0–1 range. Set Prefilter to None, Fast, or Accurate. Accurate processes the input passes first and generally retains more detail than Fast, at the cost of processing time.",
     "url": "https://docs.blender.org/manual/en/4.2/compositing/types/filter/denoise.html#properties"
+  },
+  {
+    "version": "4.5",
+    "title": "Denoise Node — Overview",
+    "text": "The compositor's Denoise Node uses Open Image Denoise to reduce grain in images from Cycles and other ray tracing renderers. This can let you render with fewer samples.",
+    "url": "https://docs.blender.org/manual/en/4.5/compositing/types/filter/denoise.html#denoise-node"
   },
   {
     "version": "4.5",

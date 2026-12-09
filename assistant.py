@@ -22,9 +22,16 @@ class Reply:
     sources: tuple[str, ...] = ()
 
 
-# These rules describe the questions we can support with the four local summaries.
+# These rules describe the questions we can support with the local summaries.
 # Each answer still needs its supporting heading in the retrieved results.
 RULES = (
+    AnswerRule(
+        r"\bwhat (?:does (?:the )?denoise node do|is (?:the )?denoise node (?:used )?for)"
+        r"(?: in blender \d+\.\d+(?:\.\d+)?)?[?.!\s]*$",
+        "The compositor’s Denoise Node uses Open Image Denoise to reduce grain in rendered images. "
+        "This can let you render with fewer samples.",
+        "Overview",
+    ),
     AnswerRule(
         r"\bhdr\b.*\b(preserve|keep|do)\b|\b(preserve|keep|leave)\b.*\bhdr\b",
         "HDR preserves color values outside the 0–1 range.",
