@@ -1,6 +1,6 @@
 # VersionDesk
 
-VersionDesk is a support assistant for Blender 4.2 and 4.5. The current terminal demo covers a small set of Denoise Node questions using the versioned manuals.
+VersionDesk answers questions about the Denoise, Despeckle, and Blur compositor nodes in Blender 4.2 and 4.5. The web app retrieves versioned manual sections and uses a local language model to write cited replies.
 
 ## Roadmap
 
@@ -10,15 +10,17 @@ VersionDesk is a support assistant for Blender 4.2 and 4.5. The current terminal
 - [x] Create 50 labeled questions and reserve a held-out test set.
 - [x] Compare keyword, vector, and hybrid search. Document Hit@5, unsupported answers, and failure examples.
 - [x] Serve the assistant with FastAPI and a simple web interface.
+- [x] Replace the web app's answer rules with retrieval-augmented generation over compositor manual pages.
 - [ ] Package it with Docker and deploy a public demo without login.
 
 ## Run the web app locally
 
-From the project folder, install the web dependencies and start Uvicorn. The web app uses the keyword retriever and runs without the embedding model.
+From the project folder, install the RAG dependencies, download the pinned Qwen model (about 1.1 GB), and start Uvicorn. The model runs locally on CPU and needs no API key. The initial download requires internet access.
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-web.txt
+.\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements-rag.txt
+.\.venv\Scripts\python.exe rag.py --download-model
 .\.venv\Scripts\python.exe -m uvicorn app:app --reload
 ```
 
@@ -26,14 +28,41 @@ Open [VersionDesk](http://127.0.0.1:8000), or open the [interactive API docs](ht
 
 Try asking **What does Denoise Node do?** with the version unset to get an overview with citations from both manuals.
 
-For definitions, try **Albedo what is it?**, **What is the Normal pass?**, or **Define HDR**. The assistant recognizes common definition phrasing and looks for a matching glossary entry in the retrieved manual sections. The explanations of Albedo and Normal also draw on the documentation for the denoiser used by Blender. [Open Image Denoise input documentation](https://github.com/RenderKit/oidn/blob/master/doc/api.md#albedos)
+Other examples are **Albedo what is it?**, **What does Despeckle do?**, and **Where is the HDR control?**.
 
 1. The browser loads the HTML at `GET /` and the CSS and JavaScript under `/static`.
 2. When the user submits the form, [web/app.js](web/app.js) sends a JSON body such as `{"question":"Where is the HDR control?", "version":null}` to `POST /ask`. A null version means the user has left it open.
-3. FastAPI validates the body using the request model in [app.py](app.py) and calls the existing Python assistant. It returns an `action`, reply `text`, and a `citations` list with each source's title, Blender version, and URL. Invalid request fields get HTTP 422.
+3. FastAPI validates the body using the request model in [app.py](app.py) and calls the RAG assistant. It returns an `action`, reply `text`, and a `citations` list with each source's title, Blender version, and URL. Invalid request fields get HTTP 422.
 4. The browser shows the text and clickable citations. If the assistant asks for a version, choosing one resubmits the original question with that version. Questions the assistant cannot answer get a reply with an empty citation list.
 
-## Run the keyword search
+## How the RAG path works
+
+1. **Import the manual.** [index_manual.py](index_manual.py) downloads the Denoise, Despeckle, and Blur source pages for both release branches. It removes reStructuredText directives and formatting and saves 24 versioned text sections in [data/compositor.json](data/compositor.json). It also imports the linked denoiser's Albedo explanation as a shared reference. Each manual section keeps its Blender version, human-readable title, original source, and exact manual heading URL. Run `python index_manual.py` to refresh the snapshot. Normal answering uses the checked-in snapshot.
+2. **Build a searchable index.** [rag.py](rag.py) loads the sections into SQLite FTS5 and uses BM25 to rank up to three matches per applicable version. The version filter applies before the limit. This path uses keyword retrieval and needs no embedding model. The earlier vector experiments use a separate benchmark.
+3. **Answer from retrieved text.** The local Qwen model receives the question and the retrieved passages with IDs such as `S1`. It returns an action, a short answer, and source IDs. A question without a version searches both manuals, letting the model decide whether the available evidence supports a shared answer or a version follow-up.
+4. **Resolve citations in Python.** A reply can link only to retrieved IDs. A shared answer must cite both versions. When the model cites only one release and the user gave no version, the app asks which release applies. These checks prevent invented citation URLs. They do not prove that every claim in the prose follows from a cited passage, so the wording still needs evaluation.
+
+In an early smoke test, the model used general Denoise guidance to answer a request for an exact laptop runtime. The app now abstains on duration questions when the retrieved sections contain no duration. A qualitative comparison such as whether Accurate takes longer than Fast can still use the manual's description.
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest -v test_rag
+.\.venv\Scripts\python.exe rag.py --show-passages --version 4.5 "Where is the HDR control?"
+.\.venv\Scripts\python.exe rag.py "What does Despeckle do?"
+.\.venv\Scripts\python.exe rag.py --version 4.5 "Where is the HDR control?"
+.\.venv\Scripts\python.exe evaluate_rag.py
+```
+
+The unit tests check retrieval, citation handling, and response validation with a controlled model response. Use `--show-passages` to inspect the text before generation, then omit it to see the model's answer. The smoke evaluation uses the real model and checks the expected action and source sections on nine examples. To use a previously downloaded compatible GGUF file, set `VERSIONDESK_MODEL_PATH` to its path before starting the CLI or server.
+
+The local Qwen smoke run passed 9/9 expected actions and required source checks: six cited answers, one version follow-up, and two abstentions. Some generated answers also cite extra relevant sections. The smoke set is separate from the original 50-question retrieval benchmark.
+
+The manual text in `data/compositor.json` is by the Blender Manual contributors under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The [Open Image Denoise reference](https://github.com/RenderKit/oidn/blob/v2.3.3/doc/api.md#albedos) is under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). Each record links back to its upstream source. Formatting and non-text material were removed. The pinned local model comes from [Qwen's GGUF release](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF).
+
+## Earlier search and answer baselines
+
+The commands below reproduce the earlier retrieval and hand-written reply baselines. The web app uses the RAG path above.
+
+### Run the keyword search
 
 From the project folder, run these commands with Python 3.10 or later. The search uses Python's standard library and runs offline.
 

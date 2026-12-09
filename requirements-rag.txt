@@ -1,0 +1,4 @@
+--extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+-r requirements-web.txt
+huggingface-hub==0.36.2
+llama-cpp-python==0.3.2

@@ -1,19 +1,18 @@
-import json
 from pathlib import Path
 from typing import Annotated, Literal
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, StringConstraints
 
-from assistant import respond
-from search import SECTIONS_FILE
+from index_manual import REFERENCE
+from rag import ModelUnavailable, make_assistant
 
 
 WEB_DIR = Path(__file__).resolve().parent / "web"
-sections = json.loads(SECTIONS_FILE.read_text(encoding="utf-8"))
-sections_by_url = {section["url"]: section for section in sections}
+assistant = make_assistant()
+sections_by_url = {section["url"]: section for section in assistant.index.sections}
 
 app = FastAPI(title="VersionDesk")
 app.mount("/static", StaticFiles(directory=WEB_DIR), name="static")
@@ -26,7 +25,7 @@ class AskRequest(BaseModel):
 
 class Citation(BaseModel):
     title: str
-    version: str
+    version: str | None
     url: str
 
 
@@ -43,9 +42,15 @@ def home() -> FileResponse:
 
 @app.post("/ask")
 def ask(request: AskRequest) -> AskResponse:
-    reply = respond(sections, request.question, request.version)
+    try:
+        reply = assistant.respond(request.question, request.version)
+    except ModelUnavailable as error:
+        raise HTTPException(status_code=503, detail=str(error)) from error
+    sources = [sections_by_url[url] for url in reply.sources]
     citations = [
-        Citation(title=sections_by_url[url]["title"], version=sections_by_url[url]["version"], url=url)
-        for url in reply.sources
+        Citation(title=source["title"],
+                 version=None if source["version"] == REFERENCE else source["version"],
+                 url=source["url"])
+        for source in sources
     ]
     return AskResponse(action=reply.action, text=reply.text, citations=citations)

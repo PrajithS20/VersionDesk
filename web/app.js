@@ -28,7 +28,9 @@ function showReply(result) {
     const item = document.createElement("li");
     const link = document.createElement("a");
     link.href = citation.url;
-    link.textContent = `Blender ${citation.version} · ${citation.title}`;
+    link.textContent = citation.version
+      ? `Blender ${citation.version} · ${citation.title}`
+      : citation.title;
     item.append(link);
     citationList.append(item);
   }
@@ -63,6 +65,11 @@ form.addEventListener("submit", async (event) => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
+    if (response.status === 503) {
+      const result = await response.json();
+      showReply({ action: "error", text: result.detail, citations: [] });
+      return;
+    }
     if (!response.ok) throw new Error(`Request failed: ${response.status}`);
     showReply(await response.json());
   } catch {

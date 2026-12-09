@@ -1,0 +1,228 @@
+[
+  {
+    "version": "4.2",
+    "title": "Denoise Node — Overview",
+    "text": "The Denoise node is used to denoise renders from Cycles\nand other ray tracing renderers. This helps to significantly reduce render time by\nrendering with fewer samples.\n\nIt uses Open Image Denoise,\nwhich transforms noisy images into clean images with machine learning.",
+    "url": "https://docs.blender.org/manual/en/4.2/compositing/types/filter/denoise.html#denoise-node",
+    "source_url": "https://projects.blender.org/blender/blender-manual/raw/branch/blender-v4.2-release/manual/compositing/types/filter/denoise.rst",
+    "attribution": "Blender Manual contributors, Creative Commons Attribution-ShareAlike 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "version": "4.2",
+    "title": "Denoise Node — Inputs",
+    "text": "Image\n   Noisy image input.\nNormal\n   Optional normal render pass to better preserve detail.\n   For Cycles, it is recommended to use the Denoising Normal render pass,\n   which is available when enabling the Denoising Data passes.\nAlbedo\n   Optional albedo render pass to better preserve detail.\n   For Cycles, it is recommended to use the Denoising Albedo render pass,\n   which is available when enabling the Denoising Data passes.",
+    "url": "https://docs.blender.org/manual/en/4.2/compositing/types/filter/denoise.html#inputs",
+    "source_url": "https://projects.blender.org/blender/blender-manual/raw/branch/blender-v4.2-release/manual/compositing/types/filter/denoise.rst",
+    "attribution": "Blender Manual contributors, Creative Commons Attribution-ShareAlike 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "version": "4.2",
+    "title": "Denoise Node — Properties",
+    "text": "Prefilter\n   :None:\n      Does not apply any prefiltering to the input passes. This option retains the most detail and\n      is the fastest, but assumes the input passes are noise free which may require a high sample\n      count. If the input passes are not noise free, then noise will remain in the image after denoising.\n   :Fast:\n      Assumes the input passes are not noise free, yet does not apply prefiltering to the input passes.\n      This option is faster than Accurate but produces a blurrier result.\n   :Accurate:\n      Prefilters the input passes before denoising to reduce noise. This option usually produces\n      more detailed results than Fast with increased processing time.\nHDR\n   Preserve colors outside the 0 to 1 range.",
+    "url": "https://docs.blender.org/manual/en/4.2/compositing/types/filter/denoise.html#properties",
+    "source_url": "https://projects.blender.org/blender/blender-manual/raw/branch/blender-v4.2-release/manual/compositing/types/filter/denoise.rst",
+    "attribution": "Blender Manual contributors, Creative Commons Attribution-ShareAlike 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "version": "4.2",
+    "title": "Denoise Node — Outputs",
+    "text": "Image\n   Denoised image output.",
+    "url": "https://docs.blender.org/manual/en/4.2/compositing/types/filter/denoise.html#outputs",
+    "source_url": "https://projects.blender.org/blender/blender-manual/raw/branch/blender-v4.2-release/manual/compositing/types/filter/denoise.rst",
+    "attribution": "Blender Manual contributors, Creative Commons Attribution-ShareAlike 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "version": "4.2",
+    "title": "Despeckle Node — Overview",
+    "text": "The Despeckle node is used to smooth areas of an image in which noise is noticeable,\nwhile leaving complex areas untouched.\n\nThis works by the standard deviation of each pixel and its neighbors is calculated to determine\nif the area is one of high complexity or low complexity.\nIf the complexity is lower than the threshold then the area is smoothed using a simple mean filter.",
+    "url": "https://docs.blender.org/manual/en/4.2/compositing/types/filter/despeckle.html#despeckle-node",
+    "source_url": "https://projects.blender.org/blender/blender-manual/raw/branch/blender-v4.2-release/manual/compositing/types/filter/despeckle.rst",
+    "attribution": "Blender Manual contributors, Creative Commons Attribution-ShareAlike 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "version": "4.2",
+    "title": "Despeckle Node — Inputs",
+    "text": "Factor\n   Controls the amount the filter effects the image.\nImage\n   Standard color input.",
+    "url": "https://docs.blender.org/manual/en/4.2/compositing/types/filter/despeckle.html#inputs",
+    "source_url": "https://projects.blender.org/blender/blender-manual/raw/branch/blender-v4.2-release/manual/compositing/types/filter/despeckle.rst",
+    "attribution": "Blender Manual contributors, Creative Commons Attribution-ShareAlike 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "version": "4.2",
+    "title": "Despeckle Node — Properties",
+    "text": "Threshold\n   The threshold to control high/low complexity.\nNeighbor\n   The threshold to control the number of pixels that must match.",
+    "url": "https://docs.blender.org/manual/en/4.2/compositing/types/filter/despeckle.html#properties",
+    "source_url": "https://projects.blender.org/blender/blender-manual/raw/branch/blender-v4.2-release/manual/compositing/types/filter/despeckle.rst",
+    "attribution": "Blender Manual contributors, Creative Commons Attribution-ShareAlike 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "version": "4.2",
+    "title": "Despeckle Node — Outputs",
+    "text": "Image\n   Standard color output.",
+    "url": "https://docs.blender.org/manual/en/4.2/compositing/types/filter/despeckle.html#outputs",
+    "source_url": "https://projects.blender.org/blender/blender-manual/raw/branch/blender-v4.2-release/manual/compositing/types/filter/despeckle.rst",
+    "attribution": "Blender Manual contributors, Creative Commons Attribution-ShareAlike 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "version": "4.2",
+    "title": "Blur Node — Overview",
+    "text": "The Blur node blurs an image, providing several blur modes.",
+    "url": "https://docs.blender.org/manual/en/4.2/compositing/types/filter/blur/blur.html#blur-node",
+    "source_url": "https://projects.blender.org/blender/blender-manual/raw/branch/blender-v4.2-release/manual/compositing/types/filter/blur/blur.rst",
+    "attribution": "Blender Manual contributors, Creative Commons Attribution-ShareAlike 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "version": "4.2",
+    "title": "Blur Node — Inputs",
+    "text": "Image\n   Standard color input.\nSize\n   The optional Size input will be multiplied with the X and Y blur radius values.\n   It also accepts a value image, to control the blur radius with a mask.\n   The values should be mapped between (0 to 1) for an optimal effect.",
+    "url": "https://docs.blender.org/manual/en/4.2/compositing/types/filter/blur/blur.html#inputs",
+    "source_url": "https://projects.blender.org/blender/blender-manual/raw/branch/blender-v4.2-release/manual/compositing/types/filter/blur/blur.rst",
+    "attribution": "Blender Manual contributors, Creative Commons Attribution-ShareAlike 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "version": "4.2",
+    "title": "Blur Node — Properties",
+    "text": "Type\n   The difference between the types is in the way they handle sharp edges,\n   smooth gradients and preserve the highs and the lows.\n\n   :Flat: Simply blurs everything uniformly.\n   :Tent: Preserves the high and the lows better by making a linear falloff.\n   :Quadratic: Looks similar to Gaussian but can be a little faster but slightly worse looking.\n   :Cubic: Preserve the highs, but give an almost out-of-focus blur while smoothing sharp edges.\n   :Gaussian: Gives the best looking results but tends to be the slowest.\n   :Fast Gaussian: An approximation of the Gaussian.\n   :Catmull-Rom: Catmull-Rom keeps sharp contrast edges crisp.\n   :Mitch: Preserve the highs, but give an almost out-of-focus blur while smoothing sharp edges.\n\nVariable Size\n   Allows a variable blur radius, if the size input is an image.\n\n   Bokeh\n      The Bokeh button will force the Blur node to use a circular blur filter.\n      This gives higher quality results, but is slower than using a normal filter.\nGamma\n   The Gamma button applies a gamma correction on the image before blurring it.\nRelative\n   Percentage Value of the blur radius relative to the image size.\n\n   Aspect Correction\n      None, Y, X\nX, Y\n   Values set the ellipsoid radius in numbers of pixels over which to spread the blur effect.\nExtend Bounds\n   Allows the image, that is being blurred, to extend past its original dimension.",
+    "url": "https://docs.blender.org/manual/en/4.2/compositing/types/filter/blur/blur.html#properties",
+    "source_url": "https://projects.blender.org/blender/blender-manual/raw/branch/blender-v4.2-release/manual/compositing/types/filter/blur/blur.rst",
+    "attribution": "Blender Manual contributors, Creative Commons Attribution-ShareAlike 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "version": "4.2",
+    "title": "Blur Node — Outputs",
+    "text": "Image\n   Standard color output.",
+    "url": "https://docs.blender.org/manual/en/4.2/compositing/types/filter/blur/blur.html#outputs",
+    "source_url": "https://projects.blender.org/blender/blender-manual/raw/branch/blender-v4.2-release/manual/compositing/types/filter/blur/blur.rst",
+    "attribution": "Blender Manual contributors, Creative Commons Attribution-ShareAlike 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "version": "4.5",
+    "title": "Denoise Node — Overview",
+    "text": "The Denoise node is used to denoise renders from Cycles\nand other ray tracing renderers. This helps to significantly reduce render time by\nrendering with fewer samples.\n\nIt uses Open Image Denoise,\nwhich transforms noisy images into clean images with machine learning.",
+    "url": "https://docs.blender.org/manual/en/4.5/compositing/types/filter/denoise.html#denoise-node",
+    "source_url": "https://projects.blender.org/blender/blender-manual/raw/branch/blender-v4.5-release/manual/compositing/types/filter/denoise.rst",
+    "attribution": "Blender Manual contributors, Creative Commons Attribution-ShareAlike 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "version": "4.5",
+    "title": "Denoise Node — Inputs",
+    "text": "Image\n   Noisy image input.\nNormal\n   Optional normal render pass to better preserve detail.\n   For Cycles, it is recommended to use the Denoising Normal render pass,\n   which is available when enabling the Denoising Data passes.\nAlbedo\n   Optional albedo render pass to better preserve detail.\n   For Cycles, it is recommended to use the Denoising Albedo render pass,\n   which is available when enabling the Denoising Data passes.\nHDR\n   Preserve colors outside the 0 to 1 range.",
+    "url": "https://docs.blender.org/manual/en/4.5/compositing/types/filter/denoise.html#inputs",
+    "source_url": "https://projects.blender.org/blender/blender-manual/raw/branch/blender-v4.5-release/manual/compositing/types/filter/denoise.rst",
+    "attribution": "Blender Manual contributors, Creative Commons Attribution-ShareAlike 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "version": "4.5",
+    "title": "Denoise Node — Properties",
+    "text": "Prefilter\n   :None:\n      Does not apply any prefiltering to the input passes. This option retains the most detail and\n      is the fastest, but assumes the input passes are noise free which may require a high sample\n      count. If the input passes are not noise free, then noise will remain in the image after denoising.\n   :Fast:\n      Assumes the input passes are not noise free, yet does not apply prefiltering to the input passes.\n      This option is faster than Accurate but produces a blurrier result.\n   :Accurate:\n      Prefilters the input passes before denoising to reduce noise. This option usually produces\n      more detailed results than Fast with increased processing time.\nQuality\n   :Follow Scene:\n      Use the scene's quality setting.\n   :High:\n      Produces the highest quality output at the cost of long processing times.\n   :Balanced:\n      Balanced between performance and quality, typically processing in half the time as High,\n      while retaining most of the quality.\n   :Fast:\n      Produces an output quickly at a noticeable cost of quality.",
+    "url": "https://docs.blender.org/manual/en/4.5/compositing/types/filter/denoise.html#properties",
+    "source_url": "https://projects.blender.org/blender/blender-manual/raw/branch/blender-v4.5-release/manual/compositing/types/filter/denoise.rst",
+    "attribution": "Blender Manual contributors, Creative Commons Attribution-ShareAlike 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "version": "4.5",
+    "title": "Denoise Node — Outputs",
+    "text": "Image\n   Denoised image output.",
+    "url": "https://docs.blender.org/manual/en/4.5/compositing/types/filter/denoise.html#outputs",
+    "source_url": "https://projects.blender.org/blender/blender-manual/raw/branch/blender-v4.5-release/manual/compositing/types/filter/denoise.rst",
+    "attribution": "Blender Manual contributors, Creative Commons Attribution-ShareAlike 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "version": "4.5",
+    "title": "Despeckle Node — Overview",
+    "text": "The Despeckle node is used to smooth areas of an image in which noise is noticeable,\nwhile leaving complex areas untouched.\n\nThis works by the standard deviation of each pixel and its neighbors is calculated to determine\nif the area is one of high complexity or low complexity.\nIf the complexity is lower than the threshold then the area is smoothed using a simple mean filter.",
+    "url": "https://docs.blender.org/manual/en/4.5/compositing/types/filter/despeckle.html#despeckle-node",
+    "source_url": "https://projects.blender.org/blender/blender-manual/raw/branch/blender-v4.5-release/manual/compositing/types/filter/despeckle.rst",
+    "attribution": "Blender Manual contributors, Creative Commons Attribution-ShareAlike 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "version": "4.5",
+    "title": "Despeckle Node — Inputs",
+    "text": "Fac\n   Controls the amount the filter effects the image.\nImage\n   Standard color input.\nColor Threshold\n   The threshold to control high/low complexity.\nNeighbor Threshold\n   The threshold to control the number of pixels that must match.",
+    "url": "https://docs.blender.org/manual/en/4.5/compositing/types/filter/despeckle.html#inputs",
+    "source_url": "https://projects.blender.org/blender/blender-manual/raw/branch/blender-v4.5-release/manual/compositing/types/filter/despeckle.rst",
+    "attribution": "Blender Manual contributors, Creative Commons Attribution-ShareAlike 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "version": "4.5",
+    "title": "Despeckle Node — Properties",
+    "text": "This node has no properties.",
+    "url": "https://docs.blender.org/manual/en/4.5/compositing/types/filter/despeckle.html#properties",
+    "source_url": "https://projects.blender.org/blender/blender-manual/raw/branch/blender-v4.5-release/manual/compositing/types/filter/despeckle.rst",
+    "attribution": "Blender Manual contributors, Creative Commons Attribution-ShareAlike 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "version": "4.5",
+    "title": "Despeckle Node — Outputs",
+    "text": "Image\n   Standard color output.",
+    "url": "https://docs.blender.org/manual/en/4.5/compositing/types/filter/despeckle.html#outputs",
+    "source_url": "https://projects.blender.org/blender/blender-manual/raw/branch/blender-v4.5-release/manual/compositing/types/filter/despeckle.rst",
+    "attribution": "Blender Manual contributors, Creative Commons Attribution-ShareAlike 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "version": "4.5",
+    "title": "Blur Node — Overview",
+    "text": "The Blur node blurs an image, providing several blur modes.",
+    "url": "https://docs.blender.org/manual/en/4.5/compositing/types/filter/blur/blur.html#blur-node",
+    "source_url": "https://projects.blender.org/blender/blender-manual/raw/branch/blender-v4.5-release/manual/compositing/types/filter/blur/blur.rst",
+    "attribution": "Blender Manual contributors, Creative Commons Attribution-ShareAlike 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "version": "4.5",
+    "title": "Blur Node — Inputs",
+    "text": "Image\n   Standard color input.\nSize\n   The optional Size input will be multiplied with the X and Y blur radius values.\n   It also accepts a value image, to control the blur radius with a mask.\n   The values should be mapped between (0 to 1) for an optimal effect.\nExtend Bounds\n   Allows the image, that is being blurred, to extend past its original dimension.\nSeparable\n   Use faster approximation by blurring along the horizontal and vertical directions independently.",
+    "url": "https://docs.blender.org/manual/en/4.5/compositing/types/filter/blur/blur.html#inputs",
+    "source_url": "https://projects.blender.org/blender/blender-manual/raw/branch/blender-v4.5-release/manual/compositing/types/filter/blur/blur.rst",
+    "attribution": "Blender Manual contributors, Creative Commons Attribution-ShareAlike 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "version": "4.5",
+    "title": "Blur Node — Properties",
+    "text": "Type\n   The difference between the types is in the way they handle sharp edges,\n   smooth gradients and preserve the highs and the lows.\n\n   :Flat: Simply blurs everything uniformly.\n   :Tent: Preserves the high and the lows better by making a linear falloff.\n   :Quadratic: Looks similar to Gaussian but can be a little faster but slightly worse looking.\n   :Cubic: Preserve the highs, but give an almost out-of-focus blur while smoothing sharp edges.\n   :Gaussian: Gives the best looking results but tends to be the slowest.\n   :Fast Gaussian: An approximation of the Gaussian.\n   :Catmull-Rom: Catmull-Rom keeps sharp contrast edges crisp.\n   :Mitch: Preserve the highs, but give an almost out-of-focus blur while smoothing sharp edges.",
+    "url": "https://docs.blender.org/manual/en/4.5/compositing/types/filter/blur/blur.html#properties",
+    "source_url": "https://projects.blender.org/blender/blender-manual/raw/branch/blender-v4.5-release/manual/compositing/types/filter/blur/blur.rst",
+    "attribution": "Blender Manual contributors, Creative Commons Attribution-ShareAlike 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "version": "4.5",
+    "title": "Blur Node — Outputs",
+    "text": "Image\n   Standard color output.",
+    "url": "https://docs.blender.org/manual/en/4.5/compositing/types/filter/blur/blur.html#outputs",
+    "source_url": "https://projects.blender.org/blender/blender-manual/raw/branch/blender-v4.5-release/manual/compositing/types/filter/blur/blur.rst",
+    "attribution": "Blender Manual contributors, Creative Commons Attribution-ShareAlike 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "version": "reference",
+    "title": "Open Image Denoise — Albedos",
+    "topic": "albedo",
+    "text": "The albedo image is the feature image that usually provides the biggest quality improvement. It should contain the approximate color of the surfaces independent of illumination and viewing angle.",
+    "url": "https://github.com/RenderKit/oidn/blob/v2.3.3/doc/api.md#albedos",
+    "source_url": "https://raw.githubusercontent.com/RenderKit/oidn/v2.3.3/doc/api.md",
+    "attribution": "Open Image Denoise contributors, Apache License 2.0",
+    "license_url": "https://www.apache.org/licenses/LICENSE-2.0"
+  }
+]

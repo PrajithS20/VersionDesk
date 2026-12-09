@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Ask questions about Blender's Denoise Node and find the relevant manual section.">
+  <meta name="description" content="Ask about Blender compositor nodes and find the relevant manual section.">
   <title>VersionDesk</title>
   <link rel="stylesheet" href="/static/styles.css">
   <script src="/static/app.js" defer></script>
@@ -17,7 +17,7 @@
   </header>
   <main>
     <h1>Ask the Blender manual</h1>
-    <p class="intro">Find answers about the Denoise Node in Blender 4.2 and 4.5, with links to the relevant manual sections.</p>
+    <p class="intro">Ask about Denoise, Despeckle, and Blur in Blender 4.2 and 4.5. Answers link to the manual sections used.</p>
 
     <div class="workspace">
       <form id="ask-form">
@@ -45,7 +45,7 @@
           <button type="button" data-version="4.5">Use Blender 4.5</button>
         </div>
         <div id="citations" hidden>
-          <h3>Manual sources</h3>
+          <h3>Sources</h3>
           <ul id="citation-list"></ul>
         </div>
       </section>
@@ -55,7 +55,8 @@
     <section class="examples" aria-labelledby="examples-heading">
       <h2 id="examples-heading">Try an example</h2>
       <div class="example-list">
-        <button type="button">What does HDR do?</button>
+        <button type="button">What does Despeckle do?</button>
+        <button type="button">Albedo what is it?</button>
         <button type="button">Where is the HDR control?</button>
         <button type="button">How long will denoising take on my laptop?</button>
       </div>
