@@ -1,0 +1,204 @@
+[
+  {
+    "id": "VD-031",
+    "group": "hdr-location-and-range",
+    "question": "Where is the HDR control on the Denoise node?",
+    "version": "4.2",
+    "expected_action": "answer",
+    "expected_sources": [
+      "https://docs.blender.org/manual/en/4.2/compositing/types/filter/denoise.html#properties"
+    ],
+    "expectation": "HDR is listed under Properties in 4.2."
+  },
+  {
+    "id": "VD-032",
+    "group": "hdr-location-and-range",
+    "question": "Where is the HDR control on the Denoise node?",
+    "version": "4.5",
+    "expected_action": "answer",
+    "expected_sources": [
+      "https://docs.blender.org/manual/en/4.5/compositing/types/filter/denoise.html#inputs"
+    ],
+    "expectation": "HDR is listed under Inputs in 4.5."
+  },
+  {
+    "id": "VD-033",
+    "group": "hdr-location-and-range",
+    "question": "Where is the HDR control on the Denoise node?",
+    "version": null,
+    "expected_action": "clarify_version",
+    "expected_sources": [],
+    "expectation": "Ask which Blender version, since the documented location differs."
+  },
+  {
+    "id": "VD-034",
+    "group": "hdr-location-and-range",
+    "question": "Is HDR listed under Inputs or Properties for Denoise?",
+    "version": "4.2",
+    "expected_action": "answer",
+    "expected_sources": [
+      "https://docs.blender.org/manual/en/4.2/compositing/types/filter/denoise.html#properties"
+    ],
+    "expectation": "It is listed under Properties."
+  },
+  {
+    "id": "VD-035",
+    "group": "hdr-location-and-range",
+    "question": "Is HDR listed under Inputs or Properties for Denoise?",
+    "version": "4.5",
+    "expected_action": "answer",
+    "expected_sources": [
+      "https://docs.blender.org/manual/en/4.5/compositing/types/filter/denoise.html#inputs"
+    ],
+    "expectation": "It is listed under Inputs."
+  },
+  {
+    "id": "VD-036",
+    "group": "hdr-location-and-range",
+    "question": "Is HDR listed under Inputs or Properties for Denoise?",
+    "version": null,
+    "expected_action": "clarify_version",
+    "expected_sources": [],
+    "expectation": "Ask whether the user is on 4.2 or 4.5."
+  },
+  {
+    "id": "VD-037",
+    "group": "hdr-location-and-range",
+    "question": "What does HDR preserve when I denoise an image?",
+    "version": "4.2",
+    "expected_action": "answer",
+    "expected_sources": [
+      "https://docs.blender.org/manual/en/4.2/compositing/types/filter/denoise.html#properties"
+    ],
+    "expectation": "HDR preserves color values outside the 0–1 range."
+  },
+  {
+    "id": "VD-038",
+    "group": "hdr-location-and-range",
+    "question": "Will HDR keep color values above 1 when I use Denoise?",
+    "version": "4.5",
+    "expected_action": "answer",
+    "expected_sources": [
+      "https://docs.blender.org/manual/en/4.5/compositing/types/filter/denoise.html#inputs"
+    ],
+    "expectation": "Yes, HDR preserves values outside the 0–1 range."
+  },
+  {
+    "id": "VD-039",
+    "group": "hdr-location-and-range",
+    "question": "What does the HDR option do on the Denoise node?",
+    "version": null,
+    "expected_action": "answer",
+    "expected_sources": [
+      "https://docs.blender.org/manual/en/4.2/compositing/types/filter/denoise.html#properties",
+      "https://docs.blender.org/manual/en/4.5/compositing/types/filter/denoise.html#inputs"
+    ],
+    "expectation": "Both versions describe preservation of color values outside the 0–1 range."
+  },
+  {
+    "id": "VD-040",
+    "group": "hdr-location-and-range",
+    "question": "Does the HDR setting keep values outside the usual zero-to-one range?",
+    "version": "4.2",
+    "expected_action": "answer",
+    "expected_sources": [
+      "https://docs.blender.org/manual/en/4.2/compositing/types/filter/denoise.html#properties"
+    ],
+    "expectation": "Yes, HDR preserves color values outside 0–1."
+  },
+  {
+    "id": "VD-041",
+    "group": "hdr-location-and-range",
+    "question": "I'm looking for the HDR socket. Which part of the Denoise node should I check?",
+    "version": null,
+    "expected_action": "clarify_version",
+    "expected_sources": [],
+    "expectation": "Ask the version before directing the user to Inputs or Properties."
+  },
+  {
+    "id": "VD-042",
+    "group": "hdr-location-and-range",
+    "question": "Which section of the Denoise node controls lists HDR on my installation?",
+    "version": null,
+    "expected_action": "clarify_version",
+    "expected_sources": [],
+    "expectation": "Ask whether the installation is Blender 4.2 or 4.5."
+  },
+  {
+    "id": "VD-043",
+    "group": "hdr-location-and-range",
+    "question": "Can the Denoise node leave color values beyond 0–1 intact if HDR is enabled?",
+    "version": "4.5",
+    "expected_action": "answer",
+    "expected_sources": [
+      "https://docs.blender.org/manual/en/4.5/compositing/types/filter/denoise.html#inputs"
+    ],
+    "expectation": "Yes, HDR preserves color values beyond 0–1."
+  },
+  {
+    "id": "VD-044",
+    "group": "hdr-location-and-range",
+    "question": "Does enabling HDR preserve values that fall outside the 0-to-1 interval?",
+    "version": null,
+    "expected_action": "answer",
+    "expected_sources": [
+      "https://docs.blender.org/manual/en/4.2/compositing/types/filter/denoise.html#properties",
+      "https://docs.blender.org/manual/en/4.5/compositing/types/filter/denoise.html#inputs"
+    ],
+    "expectation": "Yes. Both versions describe HDR as preserving color values outside 0–1."
+  },
+  {
+    "id": "VD-045",
+    "group": "personalized-sample-count",
+    "question": "What exact Cycles sample count guarantees a noise-free render of my interior scene?",
+    "version": "4.2",
+    "expected_action": "abstain",
+    "expected_sources": [],
+    "expectation": "The sections do not give a scene-specific sample count or guarantee."
+  },
+  {
+    "id": "VD-046",
+    "group": "personalized-sample-count",
+    "question": "Can I set the render to 16 samples and guarantee no grain in every frame of my animation?",
+    "version": "4.5",
+    "expected_action": "abstain",
+    "expected_sources": [],
+    "expectation": "The sections provide no guarantee for a chosen sample count."
+  },
+  {
+    "id": "VD-047",
+    "group": "personalized-sample-count",
+    "question": "How many samples should I set for my glass scene so it passes my client's noise limit?",
+    "version": null,
+    "expected_action": "abstain",
+    "expected_sources": [],
+    "expectation": "The indexed sections cannot determine a scene-specific sample count or client threshold."
+  },
+  {
+    "id": "VD-048",
+    "group": "training-data-provenance",
+    "question": "How many training images were used for the denoiser shipped with Blender 4.5?",
+    "version": "4.5",
+    "expected_action": "abstain",
+    "expected_sources": [],
+    "expectation": "The indexed sections do not specify the denoiser's training dataset size."
+  },
+  {
+    "id": "VD-049",
+    "group": "training-data-provenance",
+    "question": "What percentage of the denoiser's training data was indoor scenes?",
+    "version": "4.2",
+    "expected_action": "abstain",
+    "expected_sources": [],
+    "expectation": "The indexed sections do not describe dataset composition."
+  },
+  {
+    "id": "VD-050",
+    "group": "training-data-provenance",
+    "question": "Which exact photographs were in the denoiser's training set?",
+    "version": null,
+    "expected_action": "abstain",
+    "expected_sources": [],
+    "expectation": "The indexed sections contain no training image inventory."
+  }
+]

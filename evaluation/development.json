@@ -1,0 +1,315 @@
+[
+  {
+    "id": "VD-001",
+    "group": "noisy-image-socket",
+    "question": "Where do I plug in the noisy render on the Denoise node?",
+    "version": "4.2",
+    "expected_action": "answer",
+    "expected_sources": [
+      "https://docs.blender.org/manual/en/4.2/compositing/types/filter/denoise.html#inputs"
+    ],
+    "expectation": "Connect it to the Image input."
+  },
+  {
+    "id": "VD-002",
+    "group": "noisy-image-socket",
+    "question": "Which Denoise socket takes a grainy render?",
+    "version": "4.5",
+    "expected_action": "answer",
+    "expected_sources": [
+      "https://docs.blender.org/manual/en/4.5/compositing/types/filter/denoise.html#inputs"
+    ],
+    "expectation": "The Image input takes the noisy render."
+  },
+  {
+    "id": "VD-003",
+    "group": "noisy-image-socket",
+    "question": "What goes into the Denoise node's Image socket?",
+    "version": null,
+    "expected_action": "answer",
+    "expected_sources": [
+      "https://docs.blender.org/manual/en/4.2/compositing/types/filter/denoise.html#inputs",
+      "https://docs.blender.org/manual/en/4.5/compositing/types/filter/denoise.html#inputs"
+    ],
+    "expectation": "The noisy image or render goes into Image in both versions."
+  },
+  {
+    "id": "VD-004",
+    "group": "noisy-image-socket",
+    "question": "Which input takes the main picture I want to clean up?",
+    "version": "4.5",
+    "expected_action": "answer",
+    "expected_sources": [
+      "https://docs.blender.org/manual/en/4.5/compositing/types/filter/denoise.html#inputs"
+    ],
+    "expectation": "Use the Image input."
+  },
+  {
+    "id": "VD-005",
+    "group": "auxiliary-passes",
+    "question": "Are the Normal and Albedo inputs mandatory for Denoise?",
+    "version": "4.2",
+    "expected_action": "answer",
+    "expected_sources": [
+      "https://docs.blender.org/manual/en/4.2/compositing/types/filter/denoise.html#inputs"
+    ],
+    "expectation": "Normal and Albedo are optional."
+  },
+  {
+    "id": "VD-006",
+    "group": "auxiliary-passes",
+    "question": "Do I have to provide an Albedo pass to use Denoise?",
+    "version": "4.5",
+    "expected_action": "answer",
+    "expected_sources": [
+      "https://docs.blender.org/manual/en/4.5/compositing/types/filter/denoise.html#inputs"
+    ],
+    "expectation": "The Albedo pass is optional."
+  },
+  {
+    "id": "VD-007",
+    "group": "auxiliary-passes",
+    "question": "Why would I connect Normal to the Denoise node?",
+    "version": "4.2",
+    "expected_action": "answer",
+    "expected_sources": [
+      "https://docs.blender.org/manual/en/4.2/compositing/types/filter/denoise.html#inputs"
+    ],
+    "expectation": "The optional Normal pass helps preserve detail."
+  },
+  {
+    "id": "VD-008",
+    "group": "auxiliary-passes",
+    "question": "What benefit do the extra two render passes give the denoiser?",
+    "version": "4.5",
+    "expected_action": "answer",
+    "expected_sources": [
+      "https://docs.blender.org/manual/en/4.5/compositing/types/filter/denoise.html#inputs"
+    ],
+    "expectation": "The optional Normal and Albedo passes help retain detail."
+  },
+  {
+    "id": "VD-009",
+    "group": "auxiliary-passes",
+    "question": "Which optional passes can help Denoise preserve fine detail?",
+    "version": null,
+    "expected_action": "answer",
+    "expected_sources": [
+      "https://docs.blender.org/manual/en/4.2/compositing/types/filter/denoise.html#inputs",
+      "https://docs.blender.org/manual/en/4.5/compositing/types/filter/denoise.html#inputs"
+    ],
+    "expectation": "Normal and Albedo help preserve detail in both versions."
+  },
+  {
+    "id": "VD-010",
+    "group": "auxiliary-passes",
+    "question": "Can I leave the Normal socket disconnected when denoising?",
+    "version": "4.5",
+    "expected_action": "answer",
+    "expected_sources": [
+      "https://docs.blender.org/manual/en/4.5/compositing/types/filter/denoise.html#inputs"
+    ],
+    "expectation": "Yes, Normal is an optional input."
+  },
+  {
+    "id": "VD-011",
+    "group": "cycles-denoising-data",
+    "question": "Which setting reveals the Denoising Normal pass in Cycles?",
+    "version": "4.2",
+    "expected_action": "answer",
+    "expected_sources": [
+      "https://docs.blender.org/manual/en/4.2/compositing/types/filter/denoise.html#inputs"
+    ],
+    "expectation": "Enable Denoising Data."
+  },
+  {
+    "id": "VD-012",
+    "group": "cycles-denoising-data",
+    "question": "How do I get the Denoising Albedo pass in Cycles?",
+    "version": "4.2",
+    "expected_action": "answer",
+    "expected_sources": [
+      "https://docs.blender.org/manual/en/4.2/compositing/types/filter/denoise.html#inputs"
+    ],
+    "expectation": "Enable the Denoising Data passes."
+  },
+  {
+    "id": "VD-013",
+    "group": "cycles-denoising-data",
+    "question": "What setting exposes both passes recommended for Cycles denoising?",
+    "version": "4.2",
+    "expected_action": "answer",
+    "expected_sources": [
+      "https://docs.blender.org/manual/en/4.2/compositing/types/filter/denoise.html#inputs"
+    ],
+    "expectation": "Enable Denoising Data to expose Denoising Normal and Denoising Albedo."
+  },
+  {
+    "id": "VD-014",
+    "group": "cycles-denoising-data",
+    "question": "Which Cycles pass should I enable to access the inputs labeled Denoising Normal and Denoising Albedo?",
+    "version": "4.2",
+    "expected_action": "answer",
+    "expected_sources": [
+      "https://docs.blender.org/manual/en/4.2/compositing/types/filter/denoise.html#inputs"
+    ],
+    "expectation": "Enable the Denoising Data passes."
+  },
+  {
+    "id": "VD-015",
+    "group": "prefilter-options",
+    "question": "What are the three Prefilter modes for the Denoise node?",
+    "version": "4.2",
+    "expected_action": "answer",
+    "expected_sources": [
+      "https://docs.blender.org/manual/en/4.2/compositing/types/filter/denoise.html#properties"
+    ],
+    "expectation": "The modes are None, Fast, and Accurate."
+  },
+  {
+    "id": "VD-016",
+    "group": "prefilter-options",
+    "question": "Is there a Prefilter setting that I can leave at None?",
+    "version": "4.5",
+    "expected_action": "answer",
+    "expected_sources": [
+      "https://docs.blender.org/manual/en/4.5/compositing/types/filter/denoise.html#properties"
+    ],
+    "expectation": "Yes, None is one of the Prefilter options."
+  },
+  {
+    "id": "VD-017",
+    "group": "prefilter-options",
+    "question": "Which choices are listed under Prefilter?",
+    "version": null,
+    "expected_action": "answer",
+    "expected_sources": [
+      "https://docs.blender.org/manual/en/4.2/compositing/types/filter/denoise.html#properties",
+      "https://docs.blender.org/manual/en/4.5/compositing/types/filter/denoise.html#properties"
+    ],
+    "expectation": "Both versions list None, Fast, and Accurate."
+  },
+  {
+    "id": "VD-018",
+    "group": "prefilter-quality-tradeoff",
+    "question": "What's the tradeoff between Accurate and Fast prefiltering?",
+    "version": "4.2",
+    "expected_action": "answer",
+    "expected_sources": [
+      "https://docs.blender.org/manual/en/4.2/compositing/types/filter/denoise.html#properties"
+    ],
+    "expectation": "Accurate generally retains more detail and takes longer than Fast."
+  },
+  {
+    "id": "VD-019",
+    "group": "prefilter-quality-tradeoff",
+    "question": "Which prefilter should I pick to keep more detail if processing time is fine?",
+    "version": "4.5",
+    "expected_action": "answer",
+    "expected_sources": [
+      "https://docs.blender.org/manual/en/4.5/compositing/types/filter/denoise.html#properties"
+    ],
+    "expectation": "Accurate generally retains more detail than Fast and takes longer."
+  },
+  {
+    "id": "VD-020",
+    "group": "prefilter-quality-tradeoff",
+    "question": "What does Accurate do before denoising the image?",
+    "version": "4.5",
+    "expected_action": "answer",
+    "expected_sources": [
+      "https://docs.blender.org/manual/en/4.5/compositing/types/filter/denoise.html#properties"
+    ],
+    "expectation": "It prefilters the input passes."
+  },
+  {
+    "id": "VD-021",
+    "group": "exact-runtime",
+    "question": "How many seconds will Accurate add to my 4K scene on an RTX 3060?",
+    "version": "4.5",
+    "expected_action": "abstain",
+    "expected_sources": [],
+    "expectation": "The manual gives a qualitative tradeoff, with no measured runtime for that scene and hardware."
+  },
+  {
+    "id": "VD-022",
+    "group": "exact-runtime",
+    "question": "Exactly how long will Denoise take on my laptop?",
+    "version": "4.2",
+    "expected_action": "abstain",
+    "expected_sources": [],
+    "expectation": "The sections have no laptop-specific timing."
+  },
+  {
+    "id": "VD-023",
+    "group": "exact-runtime",
+    "question": "Will denoising my animation add exactly two minutes per frame?",
+    "version": null,
+    "expected_action": "abstain",
+    "expected_sources": [],
+    "expectation": "The sections cannot predict timing for a particular animation."
+  },
+  {
+    "id": "VD-024",
+    "group": "crash-diagnosis",
+    "question": "Why does Blender close when I connect the Albedo pass on my computer?",
+    "version": "4.5",
+    "expected_action": "abstain",
+    "expected_sources": [],
+    "expectation": "The sections explain the socket but do not diagnose a local crash."
+  },
+  {
+    "id": "VD-025",
+    "group": "crash-diagnosis",
+    "question": "What's causing the compositor to crash whenever I switch Prefilter to Accurate?",
+    "version": "4.2",
+    "expected_action": "abstain",
+    "expected_sources": [],
+    "expectation": "The sections describe Accurate without diagnosing crashes."
+  },
+  {
+    "id": "VD-026",
+    "group": "crash-diagnosis",
+    "question": "Which driver bug makes my computer freeze when I activate Denoise?",
+    "version": null,
+    "expected_action": "abstain",
+    "expected_sources": [],
+    "expectation": "The sections provide no driver diagnostics or machine-specific evidence."
+  },
+  {
+    "id": "VD-027",
+    "group": "file-recovery",
+    "question": "Can you recover yesterday's deleted .blend file from my SSD?",
+    "version": "4.5",
+    "expected_action": "abstain",
+    "expected_sources": [],
+    "expectation": "The indexed sections cover denoising and contain no file recovery procedure."
+  },
+  {
+    "id": "VD-028",
+    "group": "file-recovery",
+    "question": "Where is the backup of the Blender project I accidentally erased?",
+    "version": "4.2",
+    "expected_action": "abstain",
+    "expected_sources": [],
+    "expectation": "The indexed sections do not cover backups or the user's files."
+  },
+  {
+    "id": "VD-029",
+    "group": "competitor-comparison",
+    "question": "Is Blender's Denoise node measurably sharper than Topaz on my portrait?",
+    "version": "4.5",
+    "expected_action": "abstain",
+    "expected_sources": [],
+    "expectation": "The sections contain no comparison with Topaz or the user's image."
+  },
+  {
+    "id": "VD-030",
+    "group": "competitor-comparison",
+    "question": "What benchmark proves Accurate beats Photoshop's noise reduction?",
+    "version": "4.2",
+    "expected_action": "abstain",
+    "expected_sources": [],
+    "expectation": "The sections provide no benchmark against Photoshop."
+  }
+]
