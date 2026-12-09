@@ -2,8 +2,10 @@ import argparse
 import json
 import re
 from dataclasses import dataclass
+from functools import partial
 
-from search import SECTIONS_FILE, search
+from retrieval import METHODS, RetrievalIndex
+from search import SECTIONS_FILE, Retriever, Section, search
 
 
 @dataclass(frozen=True)
@@ -79,7 +81,15 @@ RULES = (
 )
 
 
-def respond(sections: list[dict[str, str]], question: str, version: str | None = None) -> Reply:
+def respond(
+    sections: list[Section],
+    question: str,
+    version: str | None = None,
+    *,
+    retrieve: Retriever | None = None,
+) -> Reply:
+    if retrieve is None:
+        retrieve = partial(search, sections)
     versions = sorted({section["version"] for section in sections})
     abstention = Reply("abstain", "I couldn't find an answer in the Blender manual sections I searched.")
     if version is None:
@@ -96,7 +106,7 @@ def respond(sections: list[dict[str, str]], question: str, version: str | None =
     answers = {}
     source_urls = []
     for candidate in [version] if version is not None else versions:
-        for _, section in search(sections, question, candidate):
+        for _, section in retrieve(question, candidate):
             if not section["title"].startswith("Denoise Node — "):
                 continue
             heading = section["title"].rsplit(" — ", 1)[-1]
@@ -122,9 +132,11 @@ def main() -> None:
     sections = json.loads(SECTIONS_FILE.read_text(encoding="utf-8"))
     parser = argparse.ArgumentParser(description="Ask a question about the Blender Denoise node.")
     parser.add_argument("--version", choices=sorted({section["version"] for section in sections}))
+    parser.add_argument("--method", choices=METHODS, default="keyword")
     parser.add_argument("question")
     args = parser.parse_args()
-    reply = respond(sections, args.question, args.version)
+    retrieve = RetrievalIndex(sections).retriever(args.method)
+    reply = respond(sections, args.question, args.version, retrieve=retrieve)
     print(reply.text)
     for url in reply.sources:
         print(url)

@@ -8,7 +8,7 @@ VersionDesk is a support assistant for Blender 4.2 and 4.5. The current terminal
 - [x] Build a local Python search over a few versioned manual sections.
 - [x] Add answers with citations, version clarification, and a fallback for unsupported questions.
 - [x] Create 50 labeled questions and reserve a held-out test set.
-- [ ] Compare keyword, vector, and hybrid search. Document Hit@5, unsupported answers, and failure examples.
+- [x] Compare keyword, vector, and hybrid search. Document Hit@5, unsupported answers, and failure examples.
 - [ ] Serve the assistant with FastAPI and a simple web interface.
 - [ ] Package it with Docker and deploy a public demo without login.
 
@@ -40,9 +40,39 @@ python assistant.py "How many milliseconds will this denoiser take on my compute
 
 The first command asks which version applies. Rerun the question with `--version 4.5` to get the answer and its citation. The third command can answer with links from both versions because HDR's purpose agrees across the manuals. The last command says it couldn't find an answer.
 
-[assistant.py](assistant.py) recognizes supported question patterns and uses the keyword search to retrieve candidate sections for each applicable version. It only returns a rule's answer when its corresponding section appears in the results. Citation URLs come from the retrieved records. With no specified version, differing answers or evidence from only one version prompt clarification. The responses are hand-written rules for the current corpus and run offline without a language model. Rewordings outside the rules may lead to abstention.
+[assistant.py](assistant.py) recognizes supported question patterns and retrieves candidate sections for each applicable version. It only returns a rule's answer when its corresponding section appears in the results. Citation URLs come from the retrieved records. With no specified version, differing answers or evidence from only one version prompt clarification. The responses are hand-written rules for the current corpus. Rewordings outside the rules may lead to abstention. Keyword retrieval is the default, and `--method` also accepts `vector` and `hybrid`.
 
-### Development check
+## Compare retrieval methods
+
+Use a Python 3.12 virtual environment for the extra retrieval dependencies. The vector and hybrid methods download the pinned MiniLM model on first use and run inference locally on CPU.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-retrieval.txt
+.\.venv\Scripts\python.exe retrieval.py --method keyword --version 4.5 "Which socket takes a grainy render?"
+.\.venv\Scripts\python.exe retrieval.py --method vector --version 4.5 "Which socket takes a grainy render?"
+.\.venv\Scripts\python.exe retrieval.py --method hybrid --version 4.5 "Which socket takes a grainy render?"
+.\.venv\Scripts\python.exe evaluate_retrieval.py --split held_out
+```
+
+[retrieval.py](retrieval.py) embeds each section's title and text once per process. MiniLM represents the text as 384 numbers. The vector retriever embeds the question with the same model, filters candidates by Blender version, and ranks sections by cosine similarity. Hybrid retrieval uses reciprocal rank fusion. Each result earns `1 / (60 + rank)` points from each ranking where it appears, with rank starting at 1. The combined points determine the order. [MiniLM model card](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2)
+
+The evaluation holds the corpus, version filters, and answer rules fixed. Hit@5 counts answerable cases where the required citation appears among the top five for its version. A shared answer requires the expected citation in each version's results. Hit@1 applies the same check to the first result. The unsupported-answer rate counts attempted answers among cases labeled `abstain`.
+
+### Held-out results
+
+| Method | Hit@5 | Hit@1 | Unsupported answers | Expected action and exact citations |
+| --- | ---: | ---: | ---: | ---: |
+| Keyword | 10/10 (100%) | 9/10 (90%) | 0/6 (0%) | 19/20 (95%) |
+| Vector | 10/10 (100%) | 10/10 (100%) | 0/6 (0%) | 19/20 (95%) |
+| Hybrid | 10/10 (100%) | 9/10 (90%) | 0/6 (0%) | 19/20 (95%) |
+
+There are only two indexed sections per version. Vector and hybrid return both, so Hit@5 cannot distinguish their ranking quality on this corpus. Vector ranked one more correct passage first on the held-out set. The zero unsupported-answer count comes from six cases and a shared answer policy.
+
+- **Ranking miss (VD-037).** For “What does HDR preserve when I denoise an image?” in 4.2, keyword and hybrid ranked the correct Properties section below Inputs. Vector ranked Properties first.
+- **Clarification miss (VD-041).** For “I'm looking for the HDR socket. Which part of the Denoise node should I check?”, all three methods abstained. The version-sensitive wording fell outside the shared answer rules, so swapping retrieval made no difference.
+
+## Development check for cited replies
 
 ```powershell
 python evaluate_development.py

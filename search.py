@@ -2,9 +2,14 @@ import argparse
 import json
 import re
 from pathlib import Path
+from typing import Callable
 
 
 SECTIONS_FILE = Path(__file__).resolve().parent / "data" / "sections.json"
+TOP_K = 5
+Section = dict[str, str]
+RankedSections = list[tuple[float, Section]]
+Retriever = Callable[[str, str], RankedSections]
 
 
 def tokenize(text: str) -> set[str]:
@@ -12,7 +17,7 @@ def tokenize(text: str) -> set[str]:
     return set(re.findall(r"[a-z0-9]+", text.lower()))
 
 
-def search(sections: list[dict[str, str]], query: str, version: str):
+def search(sections: list[Section], query: str, version: str) -> RankedSections:
     """Rank matching sections for one Blender version by shared tokens."""
     query_words = tokenize(query)
     matches = []
@@ -26,7 +31,7 @@ def search(sections: list[dict[str, str]], query: str, version: str):
         if score:
             matches.append((score, section))
 
-    return sorted(matches, key=lambda match: match[0], reverse=True)[:5]
+    return sorted(matches, key=lambda match: match[0], reverse=True)[:TOP_K]
 
 
 def main() -> None:
