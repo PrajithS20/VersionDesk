@@ -12,7 +12,8 @@ VersionDesk searches the English Blender 4.2 and 4.5 manuals. The web app retrie
 - [x] Serve the assistant with FastAPI and a simple web interface.
 - [x] Replace the web app's answer rules with retrieval-augmented generation over compositor manual pages.
 - [x] Automatically index both English manuals and test questions across topics.
-- [ ] Package it with Docker and deploy a public demo without login.
+- [x] Package it with Docker and test the Linux container locally.
+- [ ] Publish a public demo without visitor login and add its verified URL here.
 
 ## Run the web app locally
 
@@ -33,6 +34,39 @@ Try asking **What does Clipping do in the Mirror modifier?** or **What is the Pr
 2. When the user submits the form, [web/app.js](web/app.js) sends a JSON body such as `{"question":"Where is the HDR control?", "version":null}` to `POST /ask`. A null version means the user has left it open.
 3. FastAPI validates the body using the request model in [app.py](app.py) and calls the RAG assistant. It returns an `action`, reply `text`, and a `citations` list with each source's title, Blender version, and URL. Invalid request fields get HTTP 422.
 4. The browser shows the text and clickable citations. If the assistant asks for a version, choosing one resubmits the original question with that version. Questions the assistant cannot answer get a reply with an empty citation list.
+
+## Run with Docker
+
+The [Dockerfile](Dockerfile) is the recipe for the Linux **image**. Its build stage compiles the inference library for Debian. The runtime image contains the installed Python environment, API, web assets, and manual snapshot. A **container** is a running instance of that image. Its port and files are configured when it starts.
+
+### Build and start a local container
+
+Start Docker Desktop in Linux container mode. With the model already downloaded through the local setup above, run these PowerShell commands from the project root.
+
+```powershell
+docker build --target runtime --tag versiondesk:runtime .
+$versionDeskModel = & .\.venv\Scripts\python.exe -c "from rag import model_file; print(model_file())"
+docker run --rm --cpus 2 --memory 2g --memory-swap 2g `
+  --publish 127.0.0.1:7860:7860 `
+  --mount "type=bind,source=$versionDeskModel,target=/models/qwen.gguf,readonly" `
+  --env VERSIONDESK_MODEL_PATH=/models/qwen.gguf versiondesk:runtime
+```
+
+The runtime build uses your cached model through a read-only bind mount. The port mapping lets your browser reach the container at [localhost:7860](http://127.0.0.1:7860). Open [the health endpoint](http://127.0.0.1:7860/healthz) to check that the app has loaded the index and can find the weights. Then use a second terminal to check real inference and citations. Press `Ctrl+C` to stop the foreground container after the check.
+
+```powershell
+python smoke_service.py http://127.0.0.1:7860
+```
+
+The Linux container passed this check with two CPUs and a 2 GiB memory limit. The test exercised the web page, health endpoint, version follow-up, abstention, and a real Mirror modifier answer with its Blender 4.2 citation. A separate run verified the host-provided port and offline model lookup.
+
+### Build the hosted image
+
+```powershell
+docker build --tag versiondesk:production .
+```
+
+The final Docker stage downloads the pinned model and its license at build time. A container host can run this image with the weights already inside. Uvicorn listens on the host-provided `PORT`, which defaults to `7860`, and the process runs as a non-root user. Deployment means asking a container host to run this image and publish an HTTPS endpoint. The host account controls deployment access. Public access to the app lets visitors ask questions without an account. Run `smoke_service.py` on the public URL to verify anonymous access and real answers before adding the link to this README.
 
 ## Rebuild the English manual index
 

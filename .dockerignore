@@ -1,0 +1,19 @@
+# Include only the build inputs. In particular, keep local Git metadata,
+# credentials, model downloads, and the manual source cache out of Docker.
+**
+!Dockerfile
+!requirements-web.txt
+!requirements-rag.txt
+!app.py
+!assistant.py
+!rag.py
+!retrieval.py
+!search.py
+!index_manual.py
+!index_full_manual.py
+!data/
+!data/manual.json.gz
+!web/
+!web/index.html
+!web/app.js
+!web/styles.css

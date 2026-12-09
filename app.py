@@ -7,7 +7,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, StringConstraints
 
 from index_manual import REFERENCE
-from rag import ModelUnavailable, make_assistant
+from rag import ModelUnavailable, make_assistant, model_file
 
 
 WEB_DIR = Path(__file__).resolve().parent / "web"
@@ -38,6 +38,15 @@ class AskResponse(BaseModel):
 @app.get("/", include_in_schema=False)
 def home() -> FileResponse:
     return FileResponse(WEB_DIR / "index.html")
+
+
+@app.get("/healthz", include_in_schema=False)
+def health() -> dict[str, str]:
+    try:
+        model_file()
+    except ModelUnavailable as error:
+        raise HTTPException(status_code=503, detail=str(error)) from error
+    return {"status": "ok"}
 
 
 @app.post("/ask")

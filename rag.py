@@ -157,9 +157,14 @@ class LocalModel:
             from llama_cpp import Llama
         except ImportError as error:
             raise ModelUnavailable("Install the RAG dependencies from requirements-rag.txt.") from error
+        except RuntimeError as error:
+            raise ModelUnavailable("The local inference library could not be loaded.") from error
         try:
+            threads = int(os.getenv("VERSIONDESK_MODEL_THREADS", min(os.cpu_count() or 1, 6)))
+            if threads < 1:
+                raise ValueError("The thread count must be positive.")
             return Llama(
-                model_path=model_file(), n_ctx=4096, n_threads=min(os.cpu_count() or 1, 6),
+                model_path=model_file(), n_ctx=4096, n_threads=threads,
                 n_batch=256, verbose=False,
             )
         except (OSError, ValueError) as error:
