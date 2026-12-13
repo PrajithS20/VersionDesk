@@ -2,6 +2,8 @@
 
 VersionDesk searches the English Blender 4.2 and 4.5 manuals. The web app retrieves versioned manual sections and uses a local language model to write cited replies.
 
+[**Live Demo**](https://versiondesk-nine.vercel.app/) · Public access with no login. The first answer after the app has been idle may take longer.
+
 ## Roadmap
 
 - [x] Initialize the Git repository and document the project.
@@ -13,7 +15,7 @@ VersionDesk searches the English Blender 4.2 and 4.5 manuals. The web app retrie
 - [x] Replace the web app's answer rules with retrieval-augmented generation over compositor manual pages.
 - [x] Automatically index both English manuals and test questions across topics.
 - [x] Package it with Docker and test the Linux container locally.
-- [ ] Publish a public demo without visitor login and add its verified URL here.
+- [x] Publish a public demo without visitor login and add its verified URL here.
 
 ## Run the web app locally
 
@@ -66,7 +68,13 @@ The Linux container passed this check with two CPUs and a 2 GiB memory limit. Th
 docker build --tag versiondesk:production .
 ```
 
-The final Docker stage downloads the pinned model and its license at build time. A container host can run this image with the weights already inside. Uvicorn listens on the host-provided `PORT`, which defaults to `7860`, and the process runs as a non-root user. Deployment means asking a container host to run this image and publish an HTTPS endpoint. The host account controls deployment access. Public access to the app lets visitors ask questions without an account. Run `smoke_service.py` on the public URL to verify anonymous access and real answers before adding the link to this README.
+The final Docker stage downloads the pinned model and its license at build time. A container host can run this image with the weights already inside. Uvicorn listens on the host-provided `PORT`, which defaults to `7860`, and the process runs as a non-root user.
+
+The public demo runs on Vercel Hobby using its Container runtime. The same smoke test passed on the production URL without credentials, including the version follow-up, abstention, and a real answer citing the Blender 4.2 Mirror modifier Options section.
+
+```powershell
+python smoke_service.py https://versiondesk-nine.vercel.app
+```
 
 ## Rebuild the English manual index
 
