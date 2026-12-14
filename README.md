@@ -2,7 +2,7 @@
 
 VersionDesk searches the English Blender 4.2 and 4.5 manuals. The web app retrieves versioned manual sections and uses a local language model to write cited replies.
 
-[**Live Demo**](https://versiondesk-nine.vercel.app/) · Public access with no login. The first answer after the app has been idle may take longer.
+[**Live Demo**](https://versiondesk-sand.vercel.app/) · Public access with no login. The first answer after the app has been idle may take longer.
 
 ## Roadmap
 
@@ -70,10 +70,10 @@ docker build --tag versiondesk:production .
 
 The final Docker stage downloads the pinned model and its license at build time. A container host can run this image with the weights already inside. Uvicorn listens on the host-provided `PORT`, which defaults to `7860`, and the process runs as a non-root user.
 
-The public demo runs on Vercel Hobby using its Container runtime. The same smoke test passed on the production URL without credentials, including the version follow-up, abstention, and a real answer citing the Blender 4.2 Mirror modifier Options section.
+The public demo runs on Vercel Hobby using its Container runtime. Vercel tracks the GitHub `main` branch for production, and [`vercel.json`](vercel.json) tells it to build the Dockerfile. The smoke test below checks the production URL without credentials, including the version follow-up, abstention, and a real answer citing the Blender 4.2 Mirror modifier Options section.
 
 ```powershell
-python smoke_service.py https://versiondesk-nine.vercel.app
+python smoke_service.py https://versiondesk-sand.vercel.app
 ```
 
 ## Rebuild the English manual index
