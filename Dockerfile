@@ -4,7 +4,7 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends build-essential cmake ninja-build \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /build
-COPY requirements-web.txt requirements-rag.txt ./
+COPY requirements-rag.txt ./
 RUN python -m venv /opt/versiondesk \
     && CMAKE_ARGS="-DGGML_NATIVE=OFF -DGGML_AVX512=OFF" CMAKE_BUILD_PARALLEL_LEVEL=4 \
        /opt/versiondesk/bin/python -m pip install --no-cache-dir --only-binary=:all: \

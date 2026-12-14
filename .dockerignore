@@ -2,7 +2,6 @@
 # credentials, model downloads, and the manual source cache out of Docker.
 **
 !Dockerfile
-!requirements-web.txt
 !requirements-rag.txt
 !app.py
 !assistant.py

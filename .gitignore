@@ -1,9 +1,31 @@
 .venv/
+# Python bytecode, virtual environments, and tool caches
 __pycache__/
-*.py[cod]
+*.pyc
+*.pyo
+.venv/
+venv/
 .pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.egg-info/
+/build/
+/dist/
+
+# Local environment and deployment settings
 .env
 .env.*
 !.env.example
+.vercel/
+
+# Downloaded model weights and manual sources
 *.gguf
-data/.manual-cache/
+/data/.manual-cache/
+
+# Operating system and editor metadata
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
